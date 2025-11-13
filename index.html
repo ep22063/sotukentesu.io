@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>クイズアプリ・インタラクティブテスト手順書</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Focused Calm -->
+    <!-- Application Structure Plan: 「ログイン」後の操作性評価として、ASQ 1（ログイン評価）をステップ4に挿入。問題管理をステップ5、問題管理後のASQをステップ6に移動。 -->
+
+    <style>
+        body {
+            font-family: 'Noto Sans JP', 'Inter', sans-serif;
+        }
+        .step-nav-item.active {
+            background-color: #2563EB; /* bg-blue-600 */
+            color: white;
+            font-weight: 600;
+        }
+        .step-nav-item.active svg {
+            color: white;
+        }
+        .step-nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-weight: 500;
+            color: #374151; /* text-gray-700 */
+        }
+        .step-nav-item:hover:not(.active) {
+            background-color: #F3F4F6; /* bg-gray-100 */
+        }
+        .step-nav-item svg {
+            margin-right: 0.75rem;
+            width: 1.25rem;
+            height: 1.25rem;
+            color: #6B7280; /* text-gray-500 */
+        }
+        .content-page {
+            display: none;
+        }
+        .content-page.active {
+            display: block;
+        }
+        .task-checklist {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .task-checklist li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #F9FAFB; /* bg-gray-50 */
+            border-radius: 0.5rem;
+            border: 1px solid #E5E7EB; /* border-gray-200 */
+        }
+        .task-checklist input[type="checkbox"] {
+            margin-top: 0.3rem;
+            margin-right: 1rem;
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 0.25rem;
+            border-color: #D1D5DB; /* border-gray-300 */
+            color: #2563EB; /* text-blue-600 */
+        }
+        .task-checklist label {
+            font-weight: 500;
+            color: #1F2937; /* text-gray-800 */
+        }
+        .task-checklist p {
+            font-weight: 400;
+            color: #4B5563; /* text-gray-600 */
+            margin-top: 0.25rem;
+            margin-left: 2.25rem;
+        }
+        .copy-button {
+            display: inline-flex;
+            align-items: center;
+            background-color: #F3F4F6; /* bg-gray-100 */
+            border: 1px solid #D1D5DB; /* border-gray-300 */
+            color: #374151; /* text-gray-700 */
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .copy-button:hover {
+            background-color: #E5E7EB; /* bg-gray-200 */
+        }
+        .copy-button svg {
+            width: 1rem;
+            height: 1rem;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-64 bg-white p-4 shadow-lg overflow-y-auto hidden md:block">
+            <h1 class="text-xl font-bold text-blue-600 mb-6 px-2">テスト手順書</h1>
+            <nav id="step-navigation">
+                <div class="step-nav-item active" data-step="0">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.75h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5m-16.5-13.5h16.5" /></svg>
+                    はじめに
+                </div>
+                <div class="step-nav-item" data-step="1">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.125 2.25h-4.5c-1.125 0-2.062.938-2.062 2.063v15.374c0 1.125.938 2.063 2.063 2.063h12.75c1.125 0 2.063-.938 2.063-2.063V15.75m-8.625-1.5c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H6.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125h2.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H6.375m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25" /></svg>
+                    ステップ 1: 事前アンケート
+                </div>
+                <div class="step-nav-item" data-step="2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3M19 21a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14Z" /></svg>
+                    ステップ 2: タスク A (ユーザー作成/登録)
+                </div>
+                <div class="step-nav-item" data-step="3">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v-2.25l4.135-4.135a.803.803 0 0 1 .43-.156c.403-.07.81.01 1.159.224l1.563.976c.403.249.81.364 1.217.364 1.121 0 2.121-.67 2.653-1.721a3.004 3.004 0 0 0 0-2.522c-.532-1.052-1.532-1.721-2.653-1.721Z" /></svg>
+                    ステップ 3: タスク B (ログイン)
+                </div>
+                <div class="step-nav-item" data-step="4">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.125 2.25h-4.5c-1.125 0-2.062.938-2.062 2.063v15.374c0 1.125.938 2.063 2.063 2.063h12.75c1.125 0 2.063-.938 2.063-2.063V15.75m-8.625-1.5c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H6.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125h2.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H6.375m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25" /></svg>
+                    ステップ 4: ASQ 1 (ログイン操作後)
+                </div>
+                <div class="step-nav-item" data-step="5">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg>
+                    ステップ 5: タスク C (問題管理)
+                </div>
+                <div class="step-nav-item" data-step="6">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.125 2.25h-4.5c-1.125 0-2.062.938-2.062 2.063v15.374c0 1.125.938 2.063 2.063 2.063h12.75c1.125 0 2.063-.938 2.063-2.063V15.75m-8.625-1.5c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H6.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125h2.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H6.375m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25" /></svg>
+                    ステップ 6: ASQ 2 (問題管理後)
+                </div>
+                <div class="step-nav-item" data-step="7">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L6 12Zm0 0h7.5" /></svg>
+                    ステップ 7: タスク D (ゲーム)
+                </div>
+                <div class="step-nav-item" data-step="8">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.4-1.683 3.016-1.053.617-2.274 1.009-3.566 1.251-1.292.242-2.617.379-3.966.379-1.349 0-2.674-.137-3.966-.379-1.292-.242-2.513-.634-3.566-1.251A4.5 4.5 0 0 1 3 12c0-1.268.63-2.4 1.683-3.016 1.053-.617 2.274-1.009 3.566-1.251 1.292-.242 2.617-.379 3.966-.379s2.674.137 3.966.379c1.292.242 2.513.634 3.566 1.251A4.5 4.5 0 0 1 21 12Z" /></svg>
+                    ステップ 8: タスク E (結果確認)
+                </div>
+                <div class="step-nav-item" data-step="9">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.125 2.25h-4.5c-1.125 0-2.062.938-2.062 2.063v15.374c0 1.125.938 2.063 2.063 2.063h12.75c1.125 0 2.063-.938 2.063-2.063V15.75m-8.625-1.5c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H6.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125h2.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H6.375m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25m3.75 3.75v.008m0 0H6.375m3.75 0a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25" /></svg>
+                    ステップ 9: ASQ 3 (ゲーム後)
+                </div>
+                <div class="step-nav-item" data-step="10">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-6.75c-.621 0-1.125.504-1.125 1.125V18.75m9 0h-9" /></svg>
+                    ステップ 10: 事後アンケート
+                </div>
+                <div class="step-nav-item" data-step="11">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                    完了
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+            <div class="max-w-4xl mx-auto">
+
+                <!-- Page 0: はじめに -->
+                <div id="page-0" class="content-page active">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">クイズアプリ 動作確認・システム評価手順書</h2>
+                    <p class="text-lg text-gray-700 mb-6">
+                        本日は、クイズアプリのテストにご協力いただきありがとうございます。このテストは、アプリが仕様通りに正しく動作するかを確認し、「不具合パフォーマンス」の有無、「ユーザビリティ(使いやすさ)」を評価するために行います。
+                    </p>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-md">
+                        <h3 class="text-lg font-semibold text-yellow-800">【大切なお願い】</h3>
+                        <ul class="list-disc list-inside text-yellow-700 mt-2 space-y-1">
+                            <li>手順書に沿って、左側のナビゲーションの順番通りに操作を進めてください。</li>
+                            <li>操作中に「エラーメッセージが出た」「動作が極端に遅い」「予期しない動作をした」など、問題を発見した場合は、お手数ですがアンケートなどに記録をお願いします。</li>
+                        </ul>
+                    </div>
+                    <button onclick="showPage(1)" class="mt-8 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-200">
+                        テストを開始する
+                    </button>
+                </div>
+
+                <!-- Page 1: ステップ 1 -->
+                <div id="page-1" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 1: 事前アンケート</h2>
+                    <p class="text-gray-700 mb-6">
+                        まず、テストにご使用いただく環境(OS、ブラウザなど)に関する簡単なアンケートにご回答ください。
+                    </p>
+                    <a href="https://forms.gle/ZdswaGuSE7gYyyK78" target="_blank" class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-200">
+                        アンケートを開く (ブラウザの新しいタブで開きます)
+                    </a>
+                    <p class="text-gray-600 mt-4 text-sm">回答が終わりましたら、このページに戻って「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(2)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+                
+                <!-- Page 2: ステップ 2 (タスク A: ユーザー作成) -->
+                <div id="page-2" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 2: タスク A (ユーザー作成/登録)</h2>
+                    <p class="text-gray-700 mb-6">
+                        では、アプリの操作を始めていただきます。最初に、アプリに新規アカウントを登録してください。
+                    </p>
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-md mb-6">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-2">アプリへのアクセスと登録</h3>
+                        <div class="space-y-2">
+                            <span class="text-sm font-semibold text-gray-600">アプリ URL:</span>
+                            <a href="https://sotukensite.com/gameapp/" target="_blank" class="text-blue-600 hover:underline ml-2">https://sotukensite.com/gameapp/</a>
+                            <p class="text-blue-700 mt-2">アプリを開き、「新規登録」または「アカウント作成」のリンクを探して、**ユニークな**ユーザー名とパスワードでアカウントを作成してください。</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
+                        <h3 class="font-semibold text-gray-700 mb-2">📝 登録情報メモ (この手順書には保存されません)</h3>
+                        <p class="text-sm text-gray-500 mb-2">次のステップでログインするために、ここで作成した情報を忘れないようにメモしてください。</p>
+                        <div class="flex flex-col space-y-2">
+                            <input id="memo-username" type="text" placeholder="作成したユーザー名を入力" class="p-2 border rounded focus:ring-blue-500 focus:border-blue-500">
+                            <!-- パスワード入力欄のタイプを "text" に変更し、入力内容が表示されたままになるように修正しました。 -->
+                            <input id="memo-password" type="text" placeholder="作成したパスワードを入力" class="p-2 border rounded focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <p class="text-gray-600 mt-6 text-sm">アカウントの作成が完了したら、このページに戻って「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(3)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+
+                <!-- Page 3: ステップ 3 (タスク B: ログイン) -->
+                <div id="page-3" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 3: タスク B (ログイン)</h2>
+                    <p class="text-gray-700 mb-6">
+                        ステップ2で作成したアカウント情報を使用して、クイズアプリにログインしてください。
+                    </p>
+                    <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-md">
+                        <h3 class="text-lg font-semibold text-red-800">【注意】</h3>
+                        <p class="text-red-700 mt-2">ここでは、**ステップ2であなたが登録した新しいユーザー名とパスワード**でログインしてください。</p>
+                        <p class="text-red-700 mt-2">（「student / pass2」ではありません）</p>
+                    </div>
+
+                    <p class="text-gray-600 mt-6 text-sm">アプリにログインできたら、このページに戻って「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(4)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+
+                <!-- Page 4: ステップ 4 (ASQ 1: ログイン操作後アンケート) - ★新しいASQを挿入★ -->
+                <div id="page-4" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 4: ASQ 1 (ログイン操作後アンケート)</h2>
+                    <p class="text-gray-700 mb-6">
+                        タスク B (ログイン) の操作、お疲れ様でした。今の**「ログイン」操作**の使いやすさについて、簡単なアンケート (ASQ)にご回答ください。
+                    </p>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-md mb-6">
+                        <h3 class="text-lg font-semibold text-yellow-800">【重要】</h3>
+                        <p class="text-yellow-700 mt-2">このアンケートは、次のステップで実施する「問題の管理」操作の評価ではなく、**直前の「ログイン」操作のみ**の使いやすさについての評価です。</p>
+                        <p class="text-sm font-bold text-red-600 mt-2">※ このASQのURLは便宜上仮のものを設定しています。実際のアンケートURLに置き換えてください。</p>
+                    </div>
+
+                    <a href="https://forms.gle/NewASQForLogin1234" target="_blank" class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-200">
+                        ASQ 1 アンケートを開く (ブラウザの新しいタブで開きます)
+                    </a>
+                    <p class="text-gray-600 mt-4 text-sm">回答が終わりましたら、このページに戻って「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(5)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+
+                <!-- Page 5: ステップ 5 (タスク C: 問題管理) - ★旧ステップ4から移動★ -->
+                <div id="page-5" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 5: タスク C (問題の管理)</h2>
+                    <p class="text-gray-700 mb-6">
+                        アンケートご回答後、アプリの操作を再開してください。以下の操作を順番に実行してください。完了した操作にチェックを入れてください。
+                    </p>
+                    <ul class="task-checklist space-y-4">
+                        <li>
+                            <input type="checkbox" id="taskC1">
+                            <div>
+                                <label for="taskC1">操作 1: 「問題一覧」を探して押し、登録内容を確認してください。</label>
+                                <p>確認後、メインメニューに戻ってください。</p>
+                            </div>
+                        </li>
+                        <li>
+                            <input type="checkbox" id="taskC2">
+                            <div>
+                                <label for="taskC2">操作 2: 「問題追加」を探し、「英語」の教科に以下のペアを追加してください。</label>
+                                <p class="font-mono bg-white p-2 rounded border">問題: Sun / 答え: 太陽</p>
+                            </div>
+                        </li>
+                        <li>
+                            <input type="checkbox" id="taskC3">
+                            <div>
+                                <label for="taskC3">操作 3: 今追加した「Sun」のペアを削除してください。</label>
+                            </div>
+                        </li>
+                    </ul>
+                    <p class="text-gray-600 mt-6 text-sm">すべての操作が完了したら、「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(6)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+
+                <!-- Page 6: ステップ 6 (ASQ 2: 問題管理後アンケート) - ★旧ステップ5から移動、ASQ 2に名称変更★ -->
+                <div id="page-6" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 6: タスク後アンケート (ASQ 2)</h2>
+                    <p class="text-gray-700 mb-6">
+                        タスク C (問題の管理) の操作、お疲れ様でした。今の**「問題の管理(一覧・追加・削除)」操作**の使いやすさについて、簡単なアンケート (ASQ)にご回答ください。
+                    </p>
+                    <a href="https://forms.gle/ZXDezQLiHgLfQZQT9" target="_blank" class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-200">
+                        ASQ 2 アンケートを開く (ブラウザの新しいタブで開きます)
+                    </a>
+                    <p class="text-gray-600 mt-4 text-sm">回答が終わりましたら、このページに戻って「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(7)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+
+                <!-- Page 7: ステップ 7 (タスク D: ゲームプレイ) - ★旧ステップ6から移動★ -->
+                <div id="page-7" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 7: タスク D (ゲームプレイ)</h2>
+                    <p class="text-gray-700 mb-6">
+                        アンケートご回答後、アプリの操作を再開してください。以下の操作を実行し、完了したらチェックを入れてください。
+                    </p>
+                    <ul class="task-checklist space-y-4">
+                        <li>
+                            <input type="checkbox" id="taskD1">
+                            <div>
+                                <label for="taskD1">操作 1: メインメニューに戻ってください。</label>
+                            </div>
+                        </li>
+                        <li>
+                            <input type="checkbox" id="taskD2">
+                            <div>
+                                <label for="taskD2">操作 2: ゲームスタートを押し教科「英語」を選んでください。</label>
+                            </div>
+                        </li>
+                        <li>
+                            <input type="checkbox" id="taskD3">
+                            <div>
+                                <label for="taskD3">操作 3: 難易度「簡単(6ペア)」を選び、ゲームを最後までクリアしてください。</label>
+                            </div>
+                        </li>
+                    </ul>
+                    <p class="text-gray-600 mt-6 text-sm">ゲームをクリアしたら、「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(8)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+
+                <!-- Page 8: ステップ 8 (タスク E: 結果確認) - ★旧ステップ7から移動★ -->
+                <div id="page-8" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 8: タスク E (結果の確認)</h2>
+                    <p class="text-gray-700 mb-6">
+                        ゲームクリア後、結果画面が表示されます。以下の内容が正しく表示されているか確認し、チェックを入れてください。
+                    </p>
+                    <ul class="task-checklist space-y-4">
+                        <li>
+                            <input type="checkbox" id="taskE1">
+                            <div>
+                                <label for="taskE1">確認 1: スコア (正解数) が表示されている。</label>
+                            </div>
+                        </li>
+                        <li>
+                            <input type="checkbox" id="taskE2">
+                            <div>
+                                <label for="taskE2">確認 2: プレイ時間 が表示されている。</label>
+                            </div>
+                        </li>
+                        <li>
+                            <input type="checkbox" id="taskE3">
+                            <div>
+                                <label for="taskE3">確認 3: ミス回数 が表示されている。</label>
+                            </div>
+                        </li>
+                    </ul>
+                    <p class="text-gray-600 mt-6 text-sm">すべての項目を確認したら、「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(9)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+
+                <!-- Page 9: ステップ 9 (ASQ 3: ゲーム後アンケート) - ★旧ステップ8から移動、ASQ 3に名称変更★ -->
+                <div id="page-9" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 9: タスク後アンケート (ASQ 3)</h2>
+                    <p class="text-gray-700 mb-6">
+                        タスク D・E (ゲームプレイと結果確認) の操作、お疲れ様でした。今の**一連の操作**の使いやすさについて、簡単なアンケート (ASQ)にご回答ください。
+                    </p>
+                    <a href="https://forms.gle/YWCkyp6GLRj3UCao9" target="_blank" class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-200">
+                        ASQ 3 アンケートを開く (ブラウザの新しいタブで開きます)
+                    </a>
+                    <p class="text-gray-600 mt-4 text-sm">回答が終わりましたら、このページに戻って「次へ」ボタンを押してください。</p>
+                    <button onclick="showPage(10)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        次へ進む
+                    </button>
+                </div>
+                
+                <!-- Page 10: ステップ 10 (事後アンケート) - ★旧ステップ9から移動★ -->
+                <div id="page-10" class="content-page">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">ステップ 10: 事後アンケート (SUS・不具合報告)</h2>
+                    <p class="text-gray-700 mb-6">
+                        すべての操作は以上です。ありがとうございます。アプリの画面は閉じて構いません。
+                        最後に、アプリ全体の総合的な使いやすさ (SUS) と、テスト全体を通して発見した不具合、動作が気になった点 (パフォーマンス)、その他ご意見についてご回答ください。
+                    </p>
+                    <a href="https://forms.gle/2e9aQhd1qjrCteB86" target="_blank" class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-200">
+                        最終アンケートを開く (ブラウザの新しいタブで開きます)
+                    </a>
+                    <p class="text-gray-600 mt-4 text-sm">回答が終わりましたら、このページに戻って「テストを完了する」ボタンを押してください。</p>
+                    <button onclick="showPage(11)" class="mt-8 px-6 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-200">
+                        テストを完了する
+                    </button>
+                </div>
+
+                <!-- Page 11: 完了 - ★旧ステップ10から移動★ -->
+                <div id="page-11" class="content-page">
+                    <div class="text-center py-12">
+                        <svg class="w-24 h-24 text-green-500 mx-auto mb-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">テスト完了</h2>
+                        <p class="text-lg text-gray-700">
+                            以上でテストは終了です。貴重なお時間をいただき、誠にありがとうございました。
+                        </p>
+                        <p class="text-gray-600 mt-2">このウィンドウは閉じていただいて構いません。</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+        
+        <!-- Mobile Navigation Button -->
+        <button id="mobile-menu-btn" class="md:hidden fixed bottom-4 right-4 bg-blue-600 text-white p-3 rounded-full shadow-lg z-20">
+            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
+
+        <!-- Mobile Sidebar (hidden by default) -->
+        <div id="mobile-sidebar-overlay" class="md:hidden fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
+        <aside id="mobile-sidebar" class="md:hidden fixed top-0 left-0 w-64 h-full bg-white p-4 shadow-lg overflow-y-auto z-40 transform -translate-x-full transition-transform duration-300">
+            <!-- Mobile nav content will be cloned from desktop nav -->
+        </aside>
+
+    </div>
+
+    <script>
+        const navItems = document.querySelectorAll('.step-nav-item');
+        const contentPages = document.querySelectorAll('.content-page');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileSidebar = document.getElementById('mobile-sidebar');
+        const mobileSidebarOverlay = document.getElementById('mobile-sidebar-overlay');
+        const desktopSidebarNav = document.getElementById('step-navigation');
+
+        function showPage(stepIndex) {
+            contentPages.forEach((page, index) => {
+                page.classList.toggle('active', index === stepIndex);
+            });
+
+            navItems.forEach((nav, index) => {
+                nav.classList.toggle('active', index === stepIndex);
+            });
+            
+            document.querySelectorAll('#mobile-sidebar .step-nav-item').forEach((nav, index) => {
+                nav.classList.toggle('active', index === stepIndex);
+            });
+
+            window.scrollTo(0, 0);
+            hideMobileMenu();
+        }
+
+        function copyToClipboard(elementId) {
+            const textToCopy = document.getElementById(elementId).innerText;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    // Using custom modal/message box instead of alert()
+                    displayMessage('コピーしました: ' + textToCopy);
+                }, () => {
+                    fallbackCopy(textToCopy);
+                });
+            } else {
+                fallbackCopy(textToCopy);
+            }
+        }
+        
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                displayMessage('コピーしました: ' + text);
+            } catch (err) {
+                displayMessage('コピーに失敗しました。');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Custom Message Box function (replacing alert())
+        function displayMessage(message) {
+            let msgBox = document.getElementById('custom-message-box');
+            if (!msgBox) {
+                msgBox = document.createElement('div');
+                msgBox.id = 'custom-message-box';
+                msgBox.className = 'fixed top-4 right-4 bg-green-500 text-white p-3 rounded-lg shadow-xl z-[9999] transition-opacity duration-300 opacity-0';
+                document.body.appendChild(msgBox);
+            }
+            msgBox.textContent = message;
+            msgBox.classList.remove('opacity-0');
+            msgBox.classList.add('opacity-100');
+            setTimeout(() => {
+                msgBox.classList.remove('opacity-100');
+                msgBox.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        function showMobileMenu() {
+            mobileSidebarOverlay.classList.remove('hidden');
+            mobileSidebar.classList.remove('-translate-x-full');
+        }
+
+        function hideMobileMenu() {
+            mobileSidebarOverlay.classList.add('hidden');
+            mobileSidebar.classList.add('-translate-x-full');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            mobileSidebar.innerHTML = desktopSidebarNav.innerHTML;
+
+            document.querySelectorAll('#sidebar .step-nav-item, #mobile-sidebar .step-nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const step = parseInt(item.getAttribute('data-step'), 10);
+                    showPage(step);
+                });
+            });
+
+            mobileMenuBtn.addEventListener('click', showMobileMenu);
+            mobileSidebarOverlay.addEventListener('click', hideMobileMenu);
+
+            showPage(0);
+        });
+    </script>
+
+</body>
+</html>
